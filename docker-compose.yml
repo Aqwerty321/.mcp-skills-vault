@@ -1,0 +1,86 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+  skillvault-mcp-stdio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: skill-vault-mcp:latest
+    stdin_open: true
+    tty: false
+    environment:
+      SKILL_VAULT_ROOT: /app
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      SKILL_VAULT_QDRANT_URL: http://qdrant:6333
+      SKILL_VAULT_PYTHON: python
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./:/app
+    depends_on:
+      - qdrant
+    command:
+      - --transport
+      - stdio
+
+  skillvault-mcp-http:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: skill-vault-mcp:latest
+    environment:
+      SKILL_VAULT_ROOT: /app
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      SKILL_VAULT_QDRANT_URL: http://qdrant:6333
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./:/app
+    depends_on:
+      - qdrant
+    ports:
+      - "38000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - /app/scripts/skillvault-healthcheck.py
+        - --url
+        - http://127.0.0.1:8000/mcp
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 20s
+    command:
+      - --transport
+      - streamable-http
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+
+  skillvault-watch:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: skill-vault-mcp:latest
+    environment:
+      SKILL_VAULT_ROOT: /app
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      SKILL_VAULT_QDRANT_URL: http://qdrant:6333
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./:/app
+    depends_on:
+      - qdrant
+    entrypoint:
+      - /app/scripts/skillvault-watch.sh
+
+volumes:
+  qdrant-data:

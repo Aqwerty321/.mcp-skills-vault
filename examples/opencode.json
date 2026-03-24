@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "skillvault": {
+      "type": "remote",
+      "url": "http://127.0.0.1:38000/mcp",
+      "enabled": true,
+      "oauth": false
+    },
+    "skillvault_stdio": {
+      "type": "local",
+      "command": [
+        "/home/aadit/.mcp-skills-vault/.venv/bin/python",
+        "/home/aadit/.mcp-skills-vault/skill_vault_mcp.py",
+        "--transport",
+        "stdio"
+      ],
+      "enabled": false,
+      "environment": {
+        "SKILL_VAULT_ROOT": "/home/aadit/.mcp-skills-vault",
+        "OLLAMA_BASE_URL": "http://172.23.112.1:11434"
+      }
+    }
+  }
+}

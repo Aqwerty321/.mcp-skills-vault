@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+
+# Local generated data
+.skills-cache/
+skills-manifest.json
+learned/
+
+# Environment and local overrides
+.env
+.env.*
+!.env.example
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+
+# Logs and temp outputs
+*.log
+tmp/
+
+# Backup files created by installer/scripts
+*.bak-*
+
+# Docker / runtime local state
+.qdrant/

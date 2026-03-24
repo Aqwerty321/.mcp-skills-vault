@@ -1,0 +1,21 @@
+{
+  "servers": {
+    "skillvault": {
+      "type": "http",
+      "url": "http://127.0.0.1:38000/mcp"
+    },
+    "skillvault-stdio": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "${workspaceFolder}/skill_vault_mcp.py",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "SKILL_VAULT_ROOT": "${workspaceFolder}",
+        "OLLAMA_BASE_URL": "http://172.23.112.1:11434"
+      }
+    }
+  }
+}
